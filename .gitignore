@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# macOS
+.DS_Store
+
+# Secrets & env
+.env
+*.env
+.env.*
+!sample.env
+
+# IDE
+.vscode/
+.idea/
+
+# Skills — installed copies / symlinks
+.claude/skills/
+.agents/skills/
+.openclaw/skills/

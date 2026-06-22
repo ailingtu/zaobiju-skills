@@ -1,0 +1,4 @@
+interface:
+  display_name: "造币局 客户管理"
+  short_description: "查询和管理客户信息"
+  default_prompt: "Use $customers to search and view Zaobiju customer details and activity records."

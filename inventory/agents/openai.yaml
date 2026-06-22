@@ -1,0 +1,4 @@
+interface:
+  display_name: "造币局 库存管理"
+  short_description: "查询库存产品、库存矩阵，提交出入库操作"
+  default_prompt: "Use $inventory to validate the API key, query Zaobiju inventory products and stock matrix, or prepare confirmed inbound/outbound calls."

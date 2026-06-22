@@ -2,7 +2,6 @@
 """Shared HTTP client for Zaobiju lingtuzaowu.com API."""
 import json
 import os
-import sys
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -11,7 +10,30 @@ import urllib.request
 DEFAULT_BASE_URL = "https://lingtuzaowu.com/api/v1"
 
 
-def api_key():
+def service_key():
+    """Return the bot's own service API key (env var only, no user lookup)."""
+    key = os.environ.get("ZAOBIJU_API_KEY") or os.environ.get("LINGTUZAOWU_API_KEY")
+    if not key:
+        raise SystemExit("Missing ZAOBIJU_API_KEY. Set it to the bot's service API key.")
+    return key
+
+
+def load_key_for_user(channel, user_id):
+    """Look up a user's API key from the server."""
+    resp = request_json("GET", "/user-keys",
+                       params={"channel": channel, "userId": user_id},
+                       api_key_override=service_key())
+    data = resp.get("data")
+    if data and isinstance(data, dict):
+        return data.get("apiKey")
+    return None
+
+
+def api_key(for_channel=None, for_user_id=None):
+    if for_channel and for_user_id:
+        key = load_key_for_user(for_channel, for_user_id)
+        if key:
+            return key
     key = os.environ.get("ZAOBIJU_API_KEY") or os.environ.get("LINGTUZAOWU_API_KEY")
     if not key:
         raise SystemExit("Missing ZAOBIJU_API_KEY. Set it to the user's ltzj_xxx API key.")
@@ -30,7 +52,7 @@ def clean_params(params):
     }
 
 
-def request_json(method, path, params=None, payload=None):
+def request_json(method, path, params=None, payload=None, api_key_override=None):
     query = urllib.parse.urlencode(clean_params(params or {}))
     url = f"{base_url()}{path}"
     if query:
@@ -38,9 +60,9 @@ def request_json(method, path, params=None, payload=None):
 
     data = None
     headers = {
-        "x-api-key": api_key(),
+        "x-api-key": api_key_override or api_key(),
         "Accept": "application/json",
-        "User-Agent": "zaobiju-skill/0.1",
+        "User-Agent": "zaobiju-skill/0.2.0",
     }
     if payload is not None:
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")

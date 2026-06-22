@@ -16,6 +16,9 @@ __pycache__/
 .vscode/
 .idea/
 
+# Local agent settings (machine-specific)
+.claude/settings.local.json
+
 # Skills — installed copies / symlinks
 .claude/skills/
 .agents/skills/

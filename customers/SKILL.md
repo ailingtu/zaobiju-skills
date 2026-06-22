@@ -1,7 +1,7 @@
 ---
 name: customers
 description: 造币局客户管理。通过 lingtuzaowu.com/api/v1 查询和管理客户信息；当用户需要搜索客户、查看客户详情或跟进活动记录时使用。所有客户接口目前仍属于待后端补齐能力。
-version: 0.1.0
+version: 0.2.0
 user-invocable: true
 allowed-tools: Bash, Read
 ---

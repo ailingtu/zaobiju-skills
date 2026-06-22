@@ -1,6 +1,6 @@
 # 造币局 Skills
 
-造币局（Zaobiju）OpenAPI 的 Claude Code / Codex skill 集合仓库，对接 `https://lingtuzaowu.com/api/v1`。
+造币局（Zaobiju）OpenAPI 的 Claude Code / OpenClaw / Codex skill 集合仓库，对接 `https://lingtuzaowu.com/api/v1`。
 
 ## Skills
 
@@ -25,6 +25,88 @@ export ZAOBIJU_BASE_URL="https://lingtuzaowu.com/api/v1"
 
 **禁止在任何 skill 目录、脚本或配置文件中硬编码 API Key。禁止提交 API Key 到版本控制。**
 
+## 多用户认证
+
+### 工作流（每次收到用户消息时必须执行）
+
+收到飞书或微信用户的消息时，按以下流程处理：
+
+**1. 识别用户身份**
+
+从消息上下文中获取发送者 ID：
+- 飞书：取消息的 `open_id`（sender_id）
+- 微信：取消息的 `FromUserName`
+
+**2. 检查是否已绑定**
+
+```bash
+python3 shared/scripts/user_keys.py get --channel feishu --user-id <open_id>
+```
+
+- 返回了 API Key → 已绑定，用这个 key 继续业务操作。
+- 返回 `No binding found` → 未绑定，回复：
+
+> 请先在 https://lingtuzaowu.com 登录并生成 API Key（个人设置页），然后发「绑定」给我。
+
+**3. 处理绑定请求**
+
+当用户发送「绑定」时：
+
+```bash
+python3 shared/scripts/user_keys.py bind --channel feishu --user-id <open_id>
+```
+
+命令输出绑定链接，直接回复用户：
+
+> 请点击以下链接完成绑定（5 分钟内有效，请勿分享给他人）：  
+> {命令输出的链接}
+
+**绝不在聊天中让用户发送 API Key。Key 仅通过网页 HTTPS 传输。**
+
+**4. 处理解绑请求**
+
+当用户明确要求「解绑」「取消绑定」「换 key」时：
+
+```bash
+python3 shared/scripts/user_keys.py unbind --channel feishu --user-id <open_id>
+```
+
+回复："已解绑。如需重新绑定，请发「绑定」。"
+
+### 命令参考
+
+```bash
+python3 shared/scripts/user_keys.py bind   --channel feishu --user-id <id>
+python3 shared/scripts/user_keys.py unbind --channel feishu --user-id <id>
+python3 shared/scripts/user_keys.py list
+python3 shared/scripts/user_keys.py get    --channel feishu --user-id <id>
+```
+
+所有命令均通过后端 API 操作，绑定数据由服务端管理。
+
+### API 接口
+
+| 命令 | 对应接口 | 认证 |
+|------|---------|------|
+| `bind` | `POST /api/v1/bind-sessions` → 返回 token，生成链接 `{web}/bind?token=xxx` | service key |
+| `get` | `GET /api/v1/user-keys?channel=&userId=` | service key |
+| `unbind` | `DELETE /api/v1/user-keys?channel=&userId=` | service key |
+| `list` | `GET /api/v1/user-keys` | service key |
+
+### 客户端集成
+
+```python
+from zaobiju_client import api_key, service_key, request_json
+
+# 按用户查找 key
+key = api_key(for_channel="feishu", for_user_id="ou_xxx")
+
+# Bot 自己的 service key（不走用户映射）
+key = service_key()
+```
+
+不传参的 `api_key()` 直接读 `ZAOBIJU_API_KEY` 环境变量，行为与原来一致。
+
 ## API 通用约定
 
 - **Base URL**: `https://lingtuzaowu.com/api/v1`（可由 `ZAOBIJU_BASE_URL` 覆盖）
@@ -39,9 +121,12 @@ export ZAOBIJU_BASE_URL="https://lingtuzaowu.com/api/v1"
 
 ## 脚本规范
 
-- 所有 Python 脚本通过 `shared/scripts/zaobiju_client.py` 发起 HTTP 调用，不要在子 skill 中重复实现 HTTP 逻辑
-- 子 skill 脚本通过相对路径引入共享模块：`sys.path.insert(0, <repo_root>/shared/scripts)`
-- 脚本从仓库根目录执行：`python3 <skill>/scripts/<script>.py <command>`
+- HTTP 客户端唯一真源是 `shared/scripts/zaobiju_client.py`，不要在子 skill 中重复实现 HTTP 逻辑
+- **每个 skill 必须自包含**：客户端以 vendored 拷贝形式放在各 skill 的 `scripts/zaobiju_client.py`。这是为了适配 OpenClaw 等「按单个 skill 目录复制」的安装模型（安装时不会带上 skill 目录之外的 `shared/`）
+- 改完 `shared/scripts/zaobiju_client.py` 后，运行 `python3 shared/scripts/sync_vendored.py` 同步到各 skill；`--check` 用于 CI 校验漂移。vendored 拷贝带「请勿手改」横幅，不要直接编辑
+- 子 skill 脚本用 `os.path.realpath(__file__)` 把自身 `scripts/` 目录加入 `sys.path`，再 `from zaobiju_client import ...`，因此仓库内、symlink、copy 三种方式执行都能正常 import
+- `shared/scripts/user_keys.py` 负责多用户 API Key 绑定管理（bot 在仓库内直接运行 `python3 shared/scripts/user_keys.py`，不随 skill 分发）
+- 推荐执行方式：`python3 <skill>/scripts/<script>.py <command>`
 
 ## Skill 目录规范
 
@@ -54,10 +139,12 @@ export ZAOBIJU_BASE_URL="https://lingtuzaowu.com/api/v1"
 │   └── openai.yaml    # 必须：Codex agent 接口定义
 ├── references/
 │   └── api.md         # 必须：本域涉及的 API 参考
-└── scripts/
-    └── <name>.py      # 可选：CLI 脚本
+└── scripts/           # 可选：CLI 脚本
+    ├── <name>.py      # 业务脚本
+    └── zaobiju_client.py   # vendored，由 sync_vendored.py 生成，请勿手改
 ```
 
 - SKILL.md 中不再重复认证配置和通用约定，引用本文件即可
 - 如果用不到脚本（纯查询型 skill），可省略 `scripts/`
-- `shared/` 目录放跨 skill 共用的客户端、工具函数
+- 新 skill 若需调用 API：把名字加入 `shared/scripts/sync_vendored.py` 的 `_SKILLS`，再运行同步生成 vendored 客户端
+- `shared/` 目录放唯一真源客户端、同步脚本与 bot 级工具

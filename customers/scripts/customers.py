@@ -5,11 +5,13 @@ import os
 import sys
 import urllib.parse
 
-# Allow running from skill directory or repo root
-_skill_dir = os.path.dirname(os.path.abspath(__file__))
-_shared_dir = os.path.join(os.path.dirname(os.path.dirname(_skill_dir)), "shared", "scripts")
-if _shared_dir not in sys.path:
-    sys.path.insert(0, _shared_dir)
+# Import the vendored client from this skill's own scripts dir, so the skill is
+# self-contained under any install model (symlink or per-skill copy).
+# The canonical source is shared/scripts/zaobiju_client.py; keep copies in sync
+# with: python3 shared/scripts/sync_vendored.py
+_scripts_dir = os.path.dirname(os.path.realpath(__file__))
+if _scripts_dir not in sys.path:
+    sys.path.insert(0, _scripts_dir)
 
 from zaobiju_client import emit, request_json
 

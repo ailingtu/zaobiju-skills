@@ -2,6 +2,8 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Each skill is self-contained (it vendors the shared client into its own
+# scripts/ dir), so only the skill directories need to be installed.
 SKILLS=("inventory" "customers")
 
 RED='\033[0;31m'

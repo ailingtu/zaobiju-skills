@@ -33,9 +33,13 @@ ln -s "$(pwd)/zaobiju-skills/customers" ~/.claude/skills/customers
 
 ### OpenClaw
 
+OpenClaw 按「单个 skill 目录」安装，每个 skill 已自包含（vendored 了共享客户端），逐个安装即可：
+
 ```bash
-# 通过 outclaw CLI
-outclaw install github:ailingtu/zaobiju-skills
+# 克隆后从本地目录安装（--global 装入共享 skills 目录）
+git clone git@github.com:ailingtu/zaobiju-skills.git
+openclaw skills install ./zaobiju-skills/inventory --global
+openclaw skills install ./zaobiju-skills/customers --global
 
 # 或手动安装
 cp -r inventory ~/.openclaw/skills/inventory
@@ -62,6 +66,23 @@ export ZAOBIJU_BASE_URL="http://localhost:8080/api/v1"
 
 API Key **禁止**写入任何 skill 目录、脚本或提交到版本控制。
 
+## 多用户绑定（飞书 / 微信）
+
+当 bot 通过飞书或微信接收用户消息时，使用 `shared/scripts/user_keys.py` 管理用户 API Key 绑定，无需让用户手动发送 Key：
+
+```bash
+# 查询用户绑定
+python3 shared/scripts/user_keys.py get --channel feishu --user-id <open_id>
+
+# 生成绑定链接
+python3 shared/scripts/user_keys.py bind --channel feishu --user-id <open_id>
+
+# 解除绑定
+python3 shared/scripts/user_keys.py unbind --channel feishu --user-id <open_id>
+```
+
+详细工作流见 `CLAUDE.md` 中的「多用户认证」章节。
+
 ## 验证安装
 
 在 Claude Code 会话中输入 `/`，应能看到 `inventory` 和 `customers` 两个 skill。
@@ -78,26 +99,33 @@ python3 inventory/scripts/inventory.py me
 
 ```
 zaobiju-skills/
-├── inventory/             # 库存管理 skill
+├── inventory/             # 库存管理 skill（自包含）
 │   ├── SKILL.md           # Skill 定义（触发规则、工作流）
 │   ├── agents/            # Codex agent 接口
 │   ├── references/        # API 参考文档
-│   └── scripts/           # CLI 脚本
-├── customers/             # 客户管理 skill
+│   └── scripts/
+│       ├── inventory.py        # CLI 脚本
+│       └── zaobiju_client.py   # vendored，自动同步，请勿手改
+├── customers/             # 客户管理 skill（自包含）
 │   ├── SKILL.md
 │   ├── agents/
 │   ├── references/
 │   └── scripts/
-├── shared/                # 跨 skill 共享模块
+│       ├── customers.py
+│       └── zaobiju_client.py   # vendored，自动同步，请勿手改
+├── shared/                # 共享源 + bot 级工具
 │   └── scripts/
-│       └── zaobiju_client.py   # HTTP 客户端
-├── setup.sh               # 安装脚本
-└── CLAUDE.md              # 项目约定（认证、API 规范）
+│       ├── zaobiju_client.py   # HTTP 客户端唯一真源（vendored 拷贝的来源）
+│       ├── user_keys.py        # 用户 API Key 绑定管理（bot 在仓库内直接运行）
+│       └── sync_vendored.py    # 把 zaobiju_client.py 同步到各 skill
+├── setup.sh               # 安装脚本（Claude Code / Codex）
+└── CLAUDE.md              # 项目约定（认证、API 规范、多用户工作流）
 ```
 
 ## 开发
 
-新增业务域 skill 时参考 `CLAUDE.md` 中的「Skill 目录规范」章节。
+- 新增业务域 skill 时参考 `CLAUDE.md` 中的「Skill 目录规范」章节。
+- 改动 `shared/scripts/zaobiju_client.py` 后，运行 `python3 shared/scripts/sync_vendored.py` 把更新同步到各 skill；CI 可用 `--check` 校验是否漂移。
 
 ## License
 

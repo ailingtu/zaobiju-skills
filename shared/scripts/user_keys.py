@@ -11,8 +11,25 @@ if _script_dir not in sys.path:
 
 from zaobiju_client import request_json, service_key
 
+BIND_TRIGGER = "绑定灵途造币局"
+UNBIND_TRIGGER = "解绑灵途造币局"
+
+
+def _check_trigger(message, expected):
+    """Hard guard: when a raw user message is passed, it must exactly equal the trigger phrase."""
+    if message is None:
+        return
+    if message.strip() != expected:
+        print(
+            f"Refused: message does not exactly match trigger 「{expected}」. "
+            f"Got: {message!r}",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+
 
 def cmd_bind(args):
+    _check_trigger(args.message, BIND_TRIGGER)
     resp = request_json("POST", "/bind-sessions",
                        payload={"channel": args.channel, "userId": args.user_id},
                        api_key_override=service_key())
@@ -20,6 +37,7 @@ def cmd_bind(args):
 
 
 def cmd_unbind(args):
+    _check_trigger(args.message, UNBIND_TRIGGER)
     request_json("DELETE", "/user-keys",
                 params={"channel": args.channel, "userId": args.user_id},
                 api_key_override=service_key())
@@ -55,11 +73,13 @@ def build_parser():
     bind_cmd = subparsers.add_parser("bind", help="Create a bind session and return the web URL.")
     bind_cmd.add_argument("--channel", required=True, choices=["feishu", "wechat"])
     bind_cmd.add_argument("--user-id", required=True, help="User ID (feishu open_id or wechat openid).")
+    bind_cmd.add_argument("--message", help=f"Raw user message; if set, must exactly equal 「{BIND_TRIGGER}」.")
     bind_cmd.set_defaults(func=cmd_bind)
 
     unbind_cmd = subparsers.add_parser("unbind", help="Remove a user's API key binding.")
     unbind_cmd.add_argument("--channel", required=True, choices=["feishu", "wechat"])
     unbind_cmd.add_argument("--user-id", required=True)
+    unbind_cmd.add_argument("--message", help=f"Raw user message; if set, must exactly equal 「{UNBIND_TRIGGER}」.")
     unbind_cmd.set_defaults(func=cmd_unbind)
 
     list_cmd = subparsers.add_parser("list", help="List all user bindings (keys masked server-side).")

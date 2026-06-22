@@ -46,14 +46,16 @@ python3 shared/scripts/user_keys.py get --channel feishu --user-id <open_id>
 - 返回了 API Key → 已绑定，用这个 key 继续业务操作。
 - 返回 `No binding found` → 未绑定，回复：
 
-> 请先在 https://lingtuzaowu.com 登录并生成 API Key（个人设置页），然后发「绑定」给我。
+> 请先在 https://lingtuzaowu.com 登录并生成 API Key（个人设置页），然后发「绑定灵途造币局」给我。
 
 **3. 处理绑定请求**
 
-当用户发送「绑定」时：
+仅当用户发送的消息**精确等于**「绑定灵途造币局」时触发绑定。不要对「绑定」「帮我绑一下」「换 key」等模糊或近似表述做绑定动作；遇到这类消息，引导用户发送准确指令「绑定灵途造币局」。
+
+执行时把用户**原始消息**通过 `--message` 传入，脚本会做精确相等的硬校验，不匹配则拒绝（退出码 2）：
 
 ```bash
-python3 shared/scripts/user_keys.py bind --channel feishu --user-id <open_id>
+python3 shared/scripts/user_keys.py bind --channel feishu --user-id <open_id> --message "<用户原始消息>"
 ```
 
 命令输出绑定链接，直接回复用户：
@@ -65,13 +67,15 @@ python3 shared/scripts/user_keys.py bind --channel feishu --user-id <open_id>
 
 **4. 处理解绑请求**
 
-当用户明确要求「解绑」「取消绑定」「换 key」时：
+仅当用户发送的消息**精确等于**「解绑灵途造币局」时触发解绑。不要对「解绑」「取消绑定」「换 key」等模糊或近似表述做解绑动作；遇到这类消息，引导用户发送准确指令「解绑灵途造币局」。
+
+执行时把用户**原始消息**通过 `--message` 传入，脚本会做精确相等的硬校验，不匹配则拒绝（退出码 2）：
 
 ```bash
-python3 shared/scripts/user_keys.py unbind --channel feishu --user-id <open_id>
+python3 shared/scripts/user_keys.py unbind --channel feishu --user-id <open_id> --message "<用户原始消息>"
 ```
 
-回复："已解绑。如需重新绑定，请发「绑定」。"
+回复："已解绑。如需重新绑定，请发「绑定灵途造币局」。"
 
 ### 命令参考
 

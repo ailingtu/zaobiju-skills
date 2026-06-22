@@ -68,7 +68,7 @@ API Key **禁止**写入任何 skill 目录、脚本或提交到版本控制。
 
 ## 多用户绑定（飞书 / 微信）
 
-当 bot 通过飞书或微信接收用户消息时，使用 `shared/scripts/user_keys.py` 管理用户 API Key 绑定，无需让用户手动发送 Key：
+当 bot 通过飞书或微信接收用户消息时，使用 `shared/scripts/user_keys.py` 管理用户 API Key 绑定，无需让用户手动发送 Key。用户触发指令为精确匹配：绑定发「绑定灵途造币局」，解绑发「解绑灵途造币局」，不接受模糊或近似表述。
 
 ```bash
 # 查询用户绑定

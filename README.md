@@ -20,7 +20,7 @@
 
 ```bash
 # 克隆仓库
-git clone https://github.com/<your-org>/zaobiju-skills.git
+git clone git@github.com:ailingtu/zaobiju-skills.git
 
 # 安装到 Claude Code（符号链接方式）
 ./setup.sh
@@ -35,7 +35,7 @@ ln -s "$(pwd)/zaobiju-skills/customers" ~/.claude/skills/customers
 
 ```bash
 # 通过 outclaw CLI
-outclaw install github:<your-org>/zaobiju-skills
+outclaw install github:ailingtu/zaobiju-skills
 
 # 或手动安装
 cp -r inventory ~/.openclaw/skills/inventory

@@ -1,17 +1,21 @@
 # 造币局 Skills
 
+[English](README.en.md)
+
 造币局（Zaobiju）是灵途的产品库存与客户管理系统。本仓库提供对接其 OpenAPI 的 Claude Code / OpenClaw / Codex 技能集合，让你在 AI 编码助手中直接管理库存和客户。
 
-官网地址：lingtuzaowu.com
-体验地址：demo.lingtuzaowu.com
-本地部署联系微信 yh8000m
+| | |
+|---|---|
+| 官网 | [lingtuzaowu.com](https://lingtuzaowu.com) |
+| 体验环境 | [demo.lingtuzaowu.com](https://demo.lingtuzaowu.com) |
+| 本地部署 | 联系微信 yh8000m |
 
-## 已包含的 Skills
+## Skills
 
 | Skill | 用途 | 状态 |
 |---|---|---|
 | `inventory` | 产品查询、库存矩阵、出入库 | 可用 |
-| `customers` | 客户搜索、详情、跟进记录 | 待后端补齐 |
+| `customers` | 客户搜索、详情、跟进记录 | 后端未实现 |
 
 ## 快速开始
 

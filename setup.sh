@@ -38,7 +38,7 @@ check_api_key() {
   else
     warn "ZAOBIJU_API_KEY is not set. Set it in your shell config:"
     say   "  export ZAOBIJU_API_KEY=\"ltzj_xxx\""
-    say   "  Generate your key at: https://lingtuzaowu.com (个人设置)"
+    say   "  Generate your key in your Zaobiju backend personal settings."
   fi
 }
 

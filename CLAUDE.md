@@ -1,6 +1,6 @@
 # 造币局 Skills
 
-造币局（Zaobiju）OpenAPI 的 Claude Code / OpenClaw / Codex skill 集合仓库，对接 `https://lingtuzaowu.com/api/v1`。
+造币局（Zaobiju）OpenAPI 的 Claude Code / OpenClaw / Codex skill 集合仓库，对接用户配置的造币局后台 API。
 
 ## Skills
 
@@ -17,7 +17,7 @@
 
 ```bash
 export ZAOBIJU_API_KEY="ltzj_xxx"
-export ZAOBIJU_BASE_URL="https://lingtuzaowu.com/api/v1"  # 可选，本地调试用
+export ZAOBIJU_BASE_URL="https://your-zaobiju.example.com/api/v1"  # 可选，本地调试用
 ```
 
 多用户 bot 模式不使用 service key。绑定时 skills 生成不可猜的 `handoverToken` 并放入绑定链接；用户网页登录确认后，主站开放 5 分钟的一次性 key 取回窗口，取回时必须同时提交 `channel`、`userId` 和 `handoverToken`。skills 取回后把用户 key 保存到本机 `~/.zaobiju-skills/config.json`，后续业务请求直接用该用户 key。
@@ -40,12 +40,12 @@ export ZAOBIJU_BASE_URL="https://lingtuzaowu.com/api/v1"  # 可选，本地调�
 
 一个 skill 实例只绑定一个后台地址。第一次没有地址时，询问用户：
 
-> 请发送你的造币局后台登录链接，例如 https://lingtuzaowu.cn
+> 请发送你的造币局后台登录链接，例如 https://your-zaobiju.example.com
 
 拿到链接后保存：
 
 ```bash
-python3 shared/scripts/user_keys.py site set --site-url https://lingtuzaowu.cn
+python3 shared/scripts/user_keys.py site set --site-url https://your-zaobiju.example.com
 ```
 
 **3. 检查是否已绑定**
@@ -93,7 +93,7 @@ python3 shared/scripts/user_keys.py unbind --channel feishu --user-id <open_id> 
 ### 命令参考
 
 ```bash
-python3 shared/scripts/user_keys.py site set --site-url https://lingtuzaowu.cn
+python3 shared/scripts/user_keys.py site set --site-url https://your-zaobiju.example.com
 python3 shared/scripts/user_keys.py site get
 python3 shared/scripts/user_keys.py bind   --channel feishu --user-id <id> --remark "<备注>"
 python3 shared/scripts/user_keys.py get    --channel feishu --user-id <id>
@@ -121,7 +121,7 @@ key = api_key(for_channel="feishu", for_user_id="ou_xxx")
 
 ## API 通用约定
 
-- **Base URL**: `https://lingtuzaowu.com/api/v1`（可由 `ZAOBIJU_BASE_URL` 覆盖）
+- **Base URL**: 由 `ZAOBIJU_BASE_URL` 或已配置的 `siteUrl + /api/v1` 决定。
 - **请求头**: `x-api-key`, `Accept: application/json`，写操作加 `Content-Type: application/json`
 - **响应信封**: 所有成功响应为 `{ "ok": true, "data": { ... }, "meta": { "generatedAt": "..." } }`
 - **错误码**:

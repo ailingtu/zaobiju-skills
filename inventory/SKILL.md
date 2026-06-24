@@ -1,6 +1,6 @@
 ---
 name: inventory
-description: 造币局库存管理。通过 lingtuzaowu.com/api/v1 调用造币局 OpenAPI；当用户要求验证 API Key、查询库存产品、查询库存矩阵、批量普通产品入库，或批量普通/组合产品出库时使用。库存流水、库存预测仍属于待后端补齐能力。
+description: 造币局库存管理。通过用户配置的造币局后台 API 调用 OpenAPI；当用户要求验证 API Key、查询库存产品、查询库存矩阵、批量普通产品入库，或批量普通/组合产品出库时使用。库存流水、库存预测仍属于待后端补齐能力。
 version: 0.2.0
 user-invocable: true
 allowed-tools: Bash, Read, Write
@@ -10,7 +10,7 @@ allowed-tools: Bash, Read, Write
 
 ## Overview
 
-Use this skill when you need to call inventory-related Zaobiju API endpoints at `https://lingtuzaowu.com/api/v1`.
+Use this skill when you need to call inventory-related Zaobiju API endpoints on the configured Zaobiju backend.
 
 Current implemented capabilities:
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared HTTP client for Zaobiju lingtuzaowu.com API."""
+"""Shared HTTP client for Zaobiju API."""
 import json
 import os
 import secrets
@@ -10,7 +10,6 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 
-DEFAULT_BASE_URL = "https://lingtuzaowu.com/api/v1"
 CONFIG_DIR = os.path.join(os.path.expanduser("~"), ".zaobiju-skills")
 CONFIG_FILE = os.path.join(CONFIG_DIR, "config.json")
 HANDOVER_TTL_SECONDS = 300
@@ -195,19 +194,24 @@ def api_key(for_channel=None, for_user_id=None):
             f"No binding found for {for_channel}:{for_user_id}. "
             "Ask the user to send 「绑定灵途造币局」 and complete the bind link first."
         )
-    key = os.environ.get("ZAOBIJU_API_KEY") or os.environ.get("LINGTUZAOWU_API_KEY")
+    key = os.environ.get("ZAOBIJU_API_KEY")
     if not key:
         raise SystemExit("Missing ZAOBIJU_API_KEY. Set it to the user's ltzj_xxx API key.")
     return key
 
 
 def base_url(for_channel=None, for_user_id=None):
-    explicit = os.environ.get("ZAOBIJU_BASE_URL") or os.environ.get("LINGTUZAOWU_BASE_URL")
+    explicit = os.environ.get("ZAOBIJU_BASE_URL")
     if explicit:
         return explicit.rstrip("/")
-    if for_channel and for_user_id:
-        return f"{get_site_url()}/api/v1"
-    return os.environ.get("ZAOBIJU_BASE_URL", DEFAULT_BASE_URL).rstrip("/")
+    site_url = get_site_url(required=False)
+    if site_url:
+        return f"{site_url}/api/v1"
+    raise SystemExit(
+        "No Zaobiju API base URL configured. Set ZAOBIJU_BASE_URL, or ask the user for "
+        "their backend login URL and run:\n"
+        "  python3 shared/scripts/user_keys.py site set --site-url https://example.com"
+    )
 
 
 def clean_params(params):

@@ -1,6 +1,6 @@
 ---
 name: customers
-description: 造币局客户管理。通过 lingtuzaowu.com/api/v1 查询和管理客户信息；当用户需要搜索客户、查看客户详情或跟进活动记录时使用。所有客户接口目前仍属于待后端补齐能力。
+description: 造币局客户管理。通过用户配置的造币局后台 API 查询和管理客户信息；当用户需要搜索客户、查看客户详情或跟进活动记录时使用。所有客户接口目前仍属于待后端补齐能力。
 version: 0.2.0
 user-invocable: true
 allowed-tools: Bash, Read
@@ -10,7 +10,7 @@ allowed-tools: Bash, Read
 
 ## Overview
 
-Use this skill when you need to call customer-related Zaobiju API endpoints at `https://lingtuzaowu.com/api/v1`.
+Use this skill when you need to call customer-related Zaobiju API endpoints on the configured Zaobiju backend.
 
 All customer endpoints are currently planned but not yet implemented in the app API:
 
@@ -62,7 +62,7 @@ python3 scripts/customers.py list --search "公司名" --follow-up stale --membe
 
 ## Current API Status
 
-Customer endpoints are **not yet implemented** in `app.lingtuzaowu`. All commands will return `404` until the following routes are added:
+Customer endpoints are **not yet implemented** in the Zaobiju app. All commands will return `404` until the following routes are added:
 
 - `GET /api/v1/customers`
 - `GET /api/v1/customers/{customerId}`

@@ -103,7 +103,7 @@ def build_parser():
     bind_cmd = subparsers.add_parser("bind", help="Create a bind session and return the web URL.")
     bind_cmd.add_argument("--channel", required=True, choices=["feishu", "wechat"])
     bind_cmd.add_argument("--user-id", required=True, help="User ID (feishu open_id or wechat openid).")
-    bind_cmd.add_argument("--site-url", help="Backend login URL, e.g. https://lingtuzaowu.cn. Saved locally when provided.")
+    bind_cmd.add_argument("--site-url", help="Backend login URL, e.g. https://your-zaobiju.example.com. Saved locally when provided.")
     bind_cmd.add_argument("--remark", help="Optional human-readable remark shown on the bind page.")
     bind_cmd.add_argument("--message", help=f"Raw user message; if set, must exactly equal 「{BIND_TRIGGER}」.")
     bind_cmd.set_defaults(func=cmd_bind)

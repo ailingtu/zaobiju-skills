@@ -22,7 +22,7 @@ Query parameters:
 Example:
 
 ```bash
-curl --location --request GET "https://lingtuzaowu.com/api/v1/inventory/products?search=杯&kind=SIMPLE" \
+curl --location --request GET "$ZAOBIJU_BASE_URL/inventory/products?search=杯&kind=SIMPLE" \
   --header "x-api-key: ltzj_xxx"
 ```
 
@@ -83,7 +83,7 @@ None currently supported.
 Example:
 
 ```bash
-curl --location --request GET "https://lingtuzaowu.com/api/v1/inventory/stock" \
+curl --location --request GET "$ZAOBIJU_BASE_URL/inventory/stock" \
   --header "x-api-key: ltzj_xxx"
 ```
 
@@ -176,7 +176,7 @@ Request body:
 Example:
 
 ```bash
-curl --location --request POST "https://lingtuzaowu.com/api/v1/inventory/inbound" \
+curl --location --request POST "$ZAOBIJU_BASE_URL/inventory/inbound" \
   --header "content-type: application/json" \
   --header "x-api-key: ltzj_xxx" \
   --data-raw '{
@@ -235,7 +235,7 @@ Request body:
 Example:
 
 ```bash
-curl --location --request POST "https://lingtuzaowu.com/api/v1/inventory/outbound" \
+curl --location --request POST "$ZAOBIJU_BASE_URL/inventory/outbound" \
   --header "content-type: application/json" \
   --header "x-api-key: ltzj_xxx" \
   --data-raw '{

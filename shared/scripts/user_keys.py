@@ -46,7 +46,7 @@ def cmd_bind(args):
         "userid": args.user_id,
         "handoverToken": handover_token,
         "remark": args.remark or "",
-    })
+    }, quote_via=urllib.parse.quote)
     print(f"{site_url}/binduser?{query}")
 
 

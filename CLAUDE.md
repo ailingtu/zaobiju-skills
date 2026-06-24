@@ -67,16 +67,27 @@ python3 shared/scripts/user_keys.py get --channel feishu --user-id <open_id>
 python3 shared/scripts/user_keys.py bind --channel feishu --user-id <open_id> --remark "<备注>" --message "<用户原始消息>"
 ```
 
-命令输出绑定链接，格式为：
+命令输出绑定链接，格式为已 URL 编码的完整链接：
 
 ```text
-{siteUrl}/binduser?userid=<open_id>&platform=feishu&handoverToken=<随机token>&remark=<备注>
+{siteUrl}/binduser?platform=feishu&userid=<open_id>&handoverToken=<随机token>&remark=<URL编码后的备注>
 ```
 
-直接回复用户：
+直接回复用户时必须遵守：
 
-> 请点击以下链接登录后台并确认绑定。确认后 5 分钟内回到聊天窗口继续操作：
-> {命令输出的链接}
+- 原样使用命令输出的链接，不要解码、重排、缩短或改写 query 参数。
+- 不要使用 Markdown 链接格式 `[文本](URL)`，避免聊天客户端截断中文 query。
+- 把完整链接放进 `text` 代码块，方便用户复制到浏览器打开。
+
+回复格式：
+
+````markdown
+请复制下面完整链接到浏览器打开，登录后台后确认绑定。确认后 5 分钟内回到聊天窗口继续操作：
+
+```text
+{命令输出的链接}
+```
+````
 
 **绝不在聊天中让用户发送 API Key。Key 只通过主站登录态和后端一次性取回接口流转。**
 

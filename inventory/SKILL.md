@@ -49,6 +49,7 @@ Validate API key:
 
 ```bash
 python3 scripts/inventory.py me
+python3 scripts/inventory.py me --channel feishu --user-id <open_id>
 ```
 
 Inventory:
@@ -56,6 +57,7 @@ Inventory:
 ```bash
 python3 scripts/inventory.py products --search "笔" --category "成品"
 python3 scripts/inventory.py stock
+python3 scripts/inventory.py stock --channel feishu --user-id <open_id>
 ```
 
 Batch inbound and outbound use JSON files. The file may be either `{"items": [...]}` or a raw item array.
@@ -80,6 +82,7 @@ Inbound example:
 
 ```bash
 python3 scripts/inventory.py inbound --items-file /tmp/zaobiju-inbound.json
+python3 scripts/inventory.py inbound --items-file /tmp/zaobiju-inbound.json --channel feishu --user-id <open_id>
 ```
 
 Outbound example:
@@ -100,6 +103,7 @@ Outbound example:
 
 ```bash
 python3 scripts/inventory.py outbound --items-file /tmp/zaobiju-outbound.json
+python3 scripts/inventory.py outbound --items-file /tmp/zaobiju-outbound.json --channel feishu --user-id <open_id>
 ```
 
 Planned commands that require app API support before production use:

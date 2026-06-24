@@ -3,13 +3,22 @@
 import argparse
 import os
 import sys
+import urllib.parse
 
 _script_dir = os.path.dirname(os.path.abspath(__file__))
 
 if _script_dir not in sys.path:
     sys.path.insert(0, _script_dir)
 
-from zaobiju_client import request_json, service_key
+from zaobiju_client import (
+    config_path,
+    create_handover_token,
+    delete_user_key,
+    fetch_handover_key,
+    get_site_url,
+    get_stored_user_key,
+    set_site_url,
+)
 
 BIND_TRIGGER = "绑定灵途造币局"
 UNBIND_TRIGGER = "解绑灵途造币局"
@@ -30,40 +39,61 @@ def _check_trigger(message, expected):
 
 def cmd_bind(args):
     _check_trigger(args.message, BIND_TRIGGER)
-    resp = request_json("POST", "/bind-sessions",
-                       payload={"channel": args.channel, "userId": args.user_id},
-                       api_key_override=service_key())
-    print(resp["data"]["url"])
+    site_url = set_site_url(args.site_url) if args.site_url else get_site_url()
+    handover_token = create_handover_token(args.channel, args.user_id)
+    query = urllib.parse.urlencode({
+        "platform": args.channel,
+        "userid": args.user_id,
+        "handoverToken": handover_token,
+        "remark": args.remark or "",
+    })
+    print(f"{site_url}/binduser?{query}")
 
 
 def cmd_unbind(args):
     _check_trigger(args.message, UNBIND_TRIGGER)
-    request_json("DELETE", "/user-keys",
-                params={"channel": args.channel, "userId": args.user_id},
-                api_key_override=service_key())
-    print(f"Unbound API key for {args.channel}:{args.user_id}.")
+    removed = delete_user_key(args.channel, args.user_id)
+    if removed:
+        print(f"Removed local API key for {args.channel}:{args.user_id}.")
+    else:
+        print(f"No local API key found for {args.channel}:{args.user_id}.")
 
 
 def cmd_list(_args):
-    resp = request_json("GET", "/user-keys", api_key_override=service_key())
-    bindings = resp.get("data", {}).get("bindings", [])
-    if not bindings:
-        print("(no user bindings)")
-        return
-    for b in bindings:
-        print(f"{b['channel']}:{b['userId']}  {b.get('apiKey', '?')}  bound {b.get('boundAt', '?')}")
+    print(f"Local config: {config_path()}")
+    try:
+        site_url = get_site_url(required=False)
+    except SystemExit:
+        site_url = None
+    print(f"siteUrl: {site_url or '(not configured)'}")
 
 
 def cmd_get(args):
-    resp = request_json("GET", "/user-keys",
-                       params={"channel": args.channel, "userId": args.user_id},
-                       api_key_override=service_key())
-    data = resp.get("data")
-    if data and isinstance(data, dict) and data.get("apiKey"):
-        print(data["apiKey"])
+    key = None if args.refresh else get_stored_user_key(args.channel, args.user_id)
+    if not key:
+        try:
+            key = fetch_handover_key(args.channel, args.user_id)
+        except SystemExit as exc:
+            print(str(exc), file=sys.stderr)
+            sys.exit(1)
+    if key:
+        print(key)
+        return
+    print(f"No binding found for {args.channel}:{args.user_id}.", file=sys.stderr)
+    sys.exit(1)
+
+
+def cmd_site_get(_args):
+    site_url = get_site_url(required=False)
+    if site_url:
+        print(site_url)
     else:
-        print(f"No binding found for {args.channel}:{args.user_id}.", file=sys.stderr)
+        print("No site URL configured.", file=sys.stderr)
         sys.exit(1)
+
+
+def cmd_site_set(args):
+    print(set_site_url(args.site_url))
 
 
 def build_parser():
@@ -73,6 +103,8 @@ def build_parser():
     bind_cmd = subparsers.add_parser("bind", help="Create a bind session and return the web URL.")
     bind_cmd.add_argument("--channel", required=True, choices=["feishu", "wechat"])
     bind_cmd.add_argument("--user-id", required=True, help="User ID (feishu open_id or wechat openid).")
+    bind_cmd.add_argument("--site-url", help="Backend login URL, e.g. https://lingtuzaowu.cn. Saved locally when provided.")
+    bind_cmd.add_argument("--remark", help="Optional human-readable remark shown on the bind page.")
     bind_cmd.add_argument("--message", help=f"Raw user message; if set, must exactly equal 「{BIND_TRIGGER}」.")
     bind_cmd.set_defaults(func=cmd_bind)
 
@@ -88,7 +120,16 @@ def build_parser():
     get_cmd = subparsers.add_parser("get", help="Print the API key for a user.")
     get_cmd.add_argument("--channel", required=True, choices=["feishu", "wechat"])
     get_cmd.add_argument("--user-id", required=True)
+    get_cmd.add_argument("--refresh", action="store_true", help="Fetch a fresh one-time handover key even if a local key exists.")
     get_cmd.set_defaults(func=cmd_get)
+
+    site_cmd = subparsers.add_parser("site", help="Get or set the backend site URL for this skill instance.")
+    site_subparsers = site_cmd.add_subparsers(dest="site_command", required=True)
+    site_get_cmd = site_subparsers.add_parser("get", help="Print the configured site URL.")
+    site_get_cmd.set_defaults(func=cmd_site_get)
+    site_set_cmd = site_subparsers.add_parser("set", help="Save the backend site URL.")
+    site_set_cmd.add_argument("--site-url", required=True)
+    site_set_cmd.set_defaults(func=cmd_site_set)
 
     return parser
 

@@ -37,18 +37,21 @@ Search customers:
 
 ```bash
 python3 scripts/customers.py list --search "公司名"
+python3 scripts/customers.py list --search "公司名" --channel feishu --user-id <open_id>
 ```
 
 Customer detail:
 
 ```bash
 python3 scripts/customers.py detail --customer-id "customer_id"
+python3 scripts/customers.py detail --customer-id "customer_id" --channel feishu --user-id <open_id>
 ```
 
 Activity history:
 
 ```bash
 python3 scripts/customers.py activities --customer-id "customer_id" --from 2026-01-01 --to 2026-06-21
+python3 scripts/customers.py activities --customer-id "customer_id" --channel feishu --user-id <open_id>
 ```
 
 Filter options for `list`:

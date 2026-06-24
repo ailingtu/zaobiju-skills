@@ -11,19 +11,18 @@
 
 ## 认证
 
-所有 API 调用通过 `x-api-key` 头认证。API Key 由用户在 lingtuzaowu.com 个人设置页生成，格式为 `ltzj_xxx`。
+所有业务 API 调用通过 `x-api-key` 头认证。API Key 格式为 `ltzj_xxx`。
+
+单用户直连模式可用环境变量：
 
 ```bash
 export ZAOBIJU_API_KEY="ltzj_xxx"
+export ZAOBIJU_BASE_URL="https://lingtuzaowu.com/api/v1"  # 可选，本地调试用
 ```
 
-可选覆盖 Base URL（如本地调试）：
+多用户 bot 模式不使用 service key。绑定时 skills 生成不可猜的 `handoverToken` 并放入绑定链接；用户网页登录确认后，主站开放 5 分钟的一次性 key 取回窗口，取回时必须同时提交 `channel`、`userId` 和 `handoverToken`。skills 取回后把用户 key 保存到本机 `~/.zaobiju-skills/config.json`，后续业务请求直接用该用户 key。
 
-```bash
-export ZAOBIJU_BASE_URL="https://lingtuzaowu.com/api/v1"
-```
-
-**禁止在任何 skill 目录、脚本或配置文件中硬编码 API Key。禁止提交 API Key 到版本控制。**
+**禁止把 API Key 写入 skill 目录、脚本或提交到版本控制。**
 
 ## 多用户认证
 
@@ -37,76 +36,85 @@ export ZAOBIJU_BASE_URL="https://lingtuzaowu.com/api/v1"
 - 飞书：取消息的 `open_id`（sender_id）
 - 微信：取消息的 `FromUserName`
 
-**2. 检查是否已绑定**
+**2. 确认后台地址**
+
+一个 skill 实例只绑定一个后台地址。第一次没有地址时，询问用户：
+
+> 请发送你的造币局后台登录链接，例如 https://lingtuzaowu.cn
+
+拿到链接后保存：
+
+```bash
+python3 shared/scripts/user_keys.py site set --site-url https://lingtuzaowu.cn
+```
+
+**3. 检查是否已绑定**
 
 ```bash
 python3 shared/scripts/user_keys.py get --channel feishu --user-id <open_id>
 ```
 
-- 返回了 API Key → 已绑定，用这个 key 继续业务操作。
-- 返回 `No binding found` → 未绑定，回复：
+- 返回了 API Key → 已绑定，本地已保存，用这个 key 继续业务操作。
+- 返回 `binding_not_found` / `binding_window_expired` / `No binding found` → 未绑定或取回窗口过期，引导用户发送「绑定灵途造币局」。
 
-> 请先在 https://lingtuzaowu.com 登录并生成 API Key（个人设置页），然后发「绑定灵途造币局」给我。
-
-**3. 处理绑定请求**
+**4. 处理绑定请求**
 
 仅当用户发送的消息**精确等于**「绑定灵途造币局」时触发绑定。不要对「绑定」「帮我绑一下」「换 key」等模糊或近似表述做绑定动作；遇到这类消息，引导用户发送准确指令「绑定灵途造币局」。
 
 执行时把用户**原始消息**通过 `--message` 传入，脚本会做精确相等的硬校验，不匹配则拒绝（退出码 2）：
 
 ```bash
-python3 shared/scripts/user_keys.py bind --channel feishu --user-id <open_id> --message "<用户原始消息>"
+python3 shared/scripts/user_keys.py bind --channel feishu --user-id <open_id> --remark "<备注>" --message "<用户原始消息>"
 ```
 
-命令输出绑定链接，直接回复用户：
+命令输出绑定链接，格式为：
 
-> 请点击以下链接完成绑定（5 分钟内有效，请勿分享给他人）：  
+```text
+{siteUrl}/binduser?userid=<open_id>&platform=feishu&handoverToken=<随机token>&remark=<备注>
+```
+
+直接回复用户：
+
+> 请点击以下链接登录后台并确认绑定。确认后 5 分钟内回到聊天窗口继续操作：
 > {命令输出的链接}
 
-**绝不在聊天中让用户发送 API Key。Key 仅通过网页 HTTPS 传输。**
+**绝不在聊天中让用户发送 API Key。Key 只通过主站登录态和后端一次性取回接口流转。**
 
-**4. 处理解绑请求**
+**5. 处理解绑请求**
 
 仅当用户发送的消息**精确等于**「解绑灵途造币局」时触发解绑。不要对「解绑」「取消绑定」「换 key」等模糊或近似表述做解绑动作；遇到这类消息，引导用户发送准确指令「解绑灵途造币局」。
-
-执行时把用户**原始消息**通过 `--message` 传入，脚本会做精确相等的硬校验，不匹配则拒绝（退出码 2）：
 
 ```bash
 python3 shared/scripts/user_keys.py unbind --channel feishu --user-id <open_id> --message "<用户原始消息>"
 ```
 
-回复："已解绑。如需重新绑定，请发「绑定灵途造币局」。"
+这只删除本地保存的用户 key。回复："已解绑。如需重新绑定，请发「绑定灵途造币局」。"
 
 ### 命令参考
 
 ```bash
-python3 shared/scripts/user_keys.py bind   --channel feishu --user-id <id>
+python3 shared/scripts/user_keys.py site set --site-url https://lingtuzaowu.cn
+python3 shared/scripts/user_keys.py site get
+python3 shared/scripts/user_keys.py bind   --channel feishu --user-id <id> --remark "<备注>"
+python3 shared/scripts/user_keys.py get    --channel feishu --user-id <id>
 python3 shared/scripts/user_keys.py unbind --channel feishu --user-id <id>
 python3 shared/scripts/user_keys.py list
-python3 shared/scripts/user_keys.py get    --channel feishu --user-id <id>
 ```
-
-所有命令均通过后端 API 操作，绑定数据由服务端管理。
 
 ### API 接口
 
-| 命令 | 对应接口 | 认证 |
-|------|---------|------|
-| `bind` | `POST /api/v1/bind-sessions` → 返回 token，生成链接 `{web}/bind?token=xxx` | service key |
-| `get` | `GET /api/v1/user-keys?channel=&userId=` | service key |
-| `unbind` | `DELETE /api/v1/user-keys?channel=&userId=` | service key |
-| `list` | `GET /api/v1/user-keys` | service key |
+| 操作 | 接口 | 认证 |
+|------|------|------|
+| 网页绑定 | `GET /binduser?userid=&platform=&handoverToken=&remark=` | 主站登录态 |
+| 一次性取回 key | `GET /api/v1/user-keys?channel=&userId=&handoverToken=` | 无 service key，5 分钟内取一次即失效 |
+| 业务 API | 例如 `GET /api/v1/inventory/stock` | 用户自己的 `x-api-key` |
 
 ### 客户端集成
 
 ```python
-from zaobiju_client import api_key, service_key, request_json
+from zaobiju_client import api_key, request_json
 
-# 按用户查找 key
 key = api_key(for_channel="feishu", for_user_id="ou_xxx")
-
-# Bot 自己的 service key（不走用户映射）
-key = service_key()
 ```
 
 不传参的 `api_key()` 直接读 `ZAOBIJU_API_KEY` 环境变量，行为与原来一致。

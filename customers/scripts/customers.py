@@ -16,6 +16,12 @@ if _scripts_dir not in sys.path:
 from zaobiju_client import emit, request_json
 
 
+def identity_kwargs(args):
+    if bool(args.channel) != bool(args.user_id):
+        raise SystemExit("--channel and --user-id must be provided together.")
+    return {"for_channel": args.channel, "for_user_id": args.user_id}
+
+
 def cmd_list(args):
     emit(request_json("GET", "/customers", {
         "search": args.search,
@@ -24,11 +30,11 @@ def cmd_list(args):
         "membership": args.membership,
         "sort": args.sort,
         "limit": args.limit,
-    }))
+    }, **identity_kwargs(args)))
 
 
 def cmd_detail(args):
-    emit(request_json("GET", f"/customers/{urllib.parse.quote(args.customer_id)}"))
+    emit(request_json("GET", f"/customers/{urllib.parse.quote(args.customer_id)}", **identity_kwargs(args)))
 
 
 def cmd_activities(args):
@@ -36,7 +42,12 @@ def cmd_activities(args):
         "from": args.from_date,
         "to": args.to_date,
         "limit": args.limit,
-    }))
+    }, **identity_kwargs(args)))
+
+
+def add_identity_args(command):
+    command.add_argument("--channel", choices=["feishu", "wechat"], help="External platform for multi-user binding.")
+    command.add_argument("--user-id", help="External user ID for multi-user binding.")
 
 
 def build_parser():
@@ -44,6 +55,7 @@ def build_parser():
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     list_cmd = subparsers.add_parser("list", help="List/search customers.")
+    add_identity_args(list_cmd)
     list_cmd.add_argument("--search")
     list_cmd.add_argument("--manager-id")
     list_cmd.add_argument("--follow-up")
@@ -53,10 +65,12 @@ def build_parser():
     list_cmd.set_defaults(func=cmd_list)
 
     detail = subparsers.add_parser("detail", help="Get a customer detail record.")
+    add_identity_args(detail)
     detail.add_argument("--customer-id", required=True)
     detail.set_defaults(func=cmd_detail)
 
     activities = subparsers.add_parser("activities", help="Get customer follow-up activities.")
+    add_identity_args(activities)
     activities.add_argument("--customer-id", required=True)
     activities.add_argument("--from", dest="from_date")
     activities.add_argument("--to", dest="to_date")

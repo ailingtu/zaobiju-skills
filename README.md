@@ -14,7 +14,7 @@
 ### 1. 安装
 
 ```bash
-git clone git@github.com:ailingtu/zaobiju-skills.git
+git clone https://github.com/ailingtu/zaobiju-skills.git
 cd zaobiju-skills
 ./setup.sh
 ```
